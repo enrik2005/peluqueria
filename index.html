@@ -209,7 +209,7 @@ const nice=s=>{const d=parseYmd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MO
 /* Pega aquí la URL /exec de tu implementación si la web se aloja fuera de Google */
 const API_URL='https://script.google.com/macros/s/AKfycbwGRxFrD1vGuVWl_lGUpbC7VzekjANwxVXZYTabwYwNYV0euqKxC2ne7QDR6k-dF-K4kw/exec';
 function call(fn,...a){
-  if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.error);return r.data});
+  if(API_URL&&API_URL.startsWith('https://'))return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.error);return r.data});
   if(window.google&&google.script&&google.script.run)return new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>ko(new Error(e&&e.message||e)))[fn](...a));
   return window.MOCK?Promise.resolve().then(()=>window.MOCK[fn](...a)):Promise.reject(new Error('Sin conexión con Google'));
 }

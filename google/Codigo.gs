@@ -238,3 +238,11 @@ function autorizar() {
   MailApp.getRemainingDailyQuota();
   Logger.log('Listo. Ya puedes implementar la web.');
 }
+
+/* Si olvidas el PIN: elige esta función arriba y pulsa Ejecutar. El PIN vuelve a ser 1234. */
+function reiniciarPin() {
+  var cfg = getCfg_();
+  cfg.pin = '1234';
+  props_().setProperty('cfg', JSON.stringify(cfg));
+  Logger.log('PIN cambiado a 1234');
+}
