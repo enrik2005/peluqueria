@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservas peluquería</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#666,#a5a5a5);--line:light-dark(#e3e3e3,#2c2c2c);--card:light-dark(#f5f5f5,#1b1b1b);--red:#d62828;--blue:light-dark(#1d3fbb,#7d97ff);--dark:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--dark);color:#fff;position:relative;overflow:hidden}
+.pole{height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px,#1d3fbb 28px 42px,#fff 42px 56px)}
+.top{max-width:1100px;margin:auto;padding:22px 16px 26px;display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(36px,7vw,52px);color:#fff}
+.top p{margin:4px 0 0;color:#bbb}
+nav{display:flex;gap:6px;background:#2a2a2a;padding:4px;border-radius:999px}
+nav a{color:#ddd;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a.on{background:#fff;color:#141414}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}
+.demo{font-size:13px;color:var(--mute);margin:0 0 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.lbl{font-weight:700;font-size:14px;margin:18px 0 8px;display:block}
+.lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip.on small{color:inherit;opacity:.75}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.day{flex:none;width:68px;text-align:center;scroll-snap-align:start;padding:8px 4px}
+.day b{display:block;font-size:22px;font-family:Anton,Impact,sans-serif;font-weight:400}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.slots .chip{text-align:center;padding:10px 4px}
+.box{background:var(--card);border-radius:18px;padding:20px}
+input,select{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 20px;font-weight:700;min-height:48px;width:100%;margin-top:16px}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.btn.sec{background:var(--ink);color:var(--bg);width:auto}
+.ghost{background:none;border:2px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600}
+.sum{font-size:15px;margin:0 0 4px}
+.sum b{font-size:18px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:8px 0 0}
+.ok{text-align:center;max-width:520px;margin:20px auto}
+.ok h2{font-size:44px}
+.big{font-family:Anton,Impact,sans-serif;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:10px 0}
+a.link{color:var(--blue);font-weight:600}
+.empty{color:var(--mute)}
+textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.okmsg{color:var(--blue);font-weight:600;font-size:14px;min-height:20px;margin:8px 0 0}
+.stats{margin-bottom:24px!important}
+.svc1{margin:0 0 4px;font-size:17px}
+.hint{font-size:14px;color:var(--mute);margin:-4px 0 8px}
+.week{display:grid}
+.wd{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.wd .dn{font-weight:700;padding-top:8px}
+.wd .dn small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.wd.off .dn{color:var(--mute);font-weight:500}
+.wd .rngs{display:grid;gap:6px;justify-items:start}
+.rng{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute)}
+.rng input[type=time]{width:auto;padding:6px 8px;font-size:16px}
+.rng button{background:none;border:0;color:var(--mute);font-size:22px;min-width:36px;min-height:36px}
+.add{background:none;border:2px dashed var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px}
+.cita{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cita .h{font-family:Anton,Impact,sans-serif;font-size:24px}
+.cita .who{font-weight:700}
+.cita .what{font-size:14px;color:var(--mute)}
+.cita .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.cita .acts a,.cita .acts button{font-size:13px;padding:6px 10px;min-height:36px;display:inline-flex;align-items:center;border-radius:8px;border:2px solid var(--line);background:none;color:var(--ink);text-decoration:none;font-weight:600}
+.dh{font-weight:700;margin:22px 0 2px;color:var(--red);font-size:14px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:8px}
+.stats div b{display:block;font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1;font-weight:400}
+.stats div{color:var(--mute);font-size:14px}
+.blk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.tag button{background:none;border:0;color:inherit;font-size:16px;min-height:28px;min-width:28px}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.pin{max-width:340px;margin:30px auto;text-align:center}
+@media(max-width:600px){.wd{grid-template-columns:1fr}.cita{grid-template-columns:54px 1fr}.cita .acts{grid-column:1/-1;justify-content:start}}
+[hidden]{display:none!important}
+</style>
+<style>
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:0 0 20px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:2}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 14px;min-height:48px;font-weight:700;color:var(--mute);white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--red)}
+.pane{max-width:640px}
+.load{color:var(--mute);padding:30px 0;text-align:center}
+.status{font-size:13px;color:var(--mute);min-height:18px;margin:6px 0 0}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:16px}
+.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="pole"></div>
+  <div class="top">
+    <div><h1 id="shop">Reservas</h1><p id="sub"></p></div>
+    <nav><a href="#" id="navR" role="button">Reservar</a><a href="#" id="navP" role="button">Peluquero</a></nav>
+  </div>
+</header>
+
+<main>
+<section id="vR">
+  <p class="load" id="loadR">Cargando horas libres…</p>
+  <div id="bookForm" class="steps" hidden>
+    <div>
+      <p class="svc1" id="svc1"></p>
+      <p class="hint" id="note"></p>
+      <span class="lbl">1. Elige día</span>
+      <div class="days" id="days"></div>
+      <span class="lbl">2. Elige hora</span>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div>
+      <div class="box">
+        <h2>Tus datos</h2>
+        <p class="sum" id="sum">Elige día y hora.</p>
+        <label class="lbl" for="cName">Nombre</label>
+        <input id="cName" autocomplete="name" placeholder="Tu nombre">
+        <label class="lbl" for="cPhone">Teléfono</label>
+        <input id="cPhone" type="tel" autocomplete="tel" placeholder="600 123 456">
+        <p class="err" id="err"></p>
+        <button class="btn" id="book" disabled>Confirmar cita</button>
+      </div>
+    </div>
+  </div>
+  <div id="done" class="ok" hidden>
+    <h2>¡Cita reservada!</h2>
+    <p class="big" id="doneTxt"></p>
+    <p id="doneSvc"></p>
+    <p><a class="link" id="doneCal" href="#" target="_blank" rel="noopener">Añadir a mi calendario de Google</a></p>
+    <button class="btn sec" id="again">Hacer otra reserva</button>
+  </div>
+</section>
+
+<section id="vP" hidden>
+  <div id="lock" class="pin">
+    <h2>Acceso peluquero</h2>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN">
+    <p class="err" id="pinErr"></p>
+    <button class="btn" id="enter">Entrar</button>
+  </div>
+  <div id="panel" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="tCitas">Citas</button><button class="tab" data-tab="tHor">Cuándo trabajo</button><button class="tab" data-tab="tPers">Personalizar</button>
+    </div>
+    <div>
+      <div id="tCitas" class="pane">
+        <h2>Próximas citas</h2>
+        <p class="hint">Cada cita entra sola en tu Google Calendar. Si cancelas aquí, se borra también de ahí.</p>
+        <div id="citas"></div>
+      </div>
+      <div id="tHor" class="pane" hidden>
+        <div class="box">
+          <h2>Cuándo trabajo</h2>
+          <p class="hint">Abre solo los días que quieras y pon las horas. Un día sin horas sale cerrado. Se guarda solo.</p>
+          <div class="week" id="week"></div>
+          <p class="status" id="wStatus"></p>
+        </div>
+      </div>
+      <div id="tPers" class="pane" hidden>
+        <div class="box">
+          <h2>Personalizar</h2>
+          <label class="lbl" for="pShop">Nombre de la peluquería</label><input id="pShop">
+          <label class="lbl" for="pSub">Frase debajo del nombre</label><input id="pSub">
+          <label class="lbl" for="pSvc">Servicio</label><input id="pSvc">
+          <div class="two"><div><label class="lbl" for="pPrice">Precio</label><input id="pPrice"></div>
+          <div><label class="lbl" for="pMin">Duración</label><select id="pMin"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hora</option></select></div></div>
+          <label class="lbl" for="pNote">Aviso para los clientes (dirección, cómo pagar...)</label><textarea id="pNote" rows="3"></textarea>
+          <label class="lbl" for="pAhead">Mostrar a los clientes</label>
+          <select id="pAhead"><option value="7">La próxima semana</option><option value="14">Las próximas 2 semanas</option><option value="30">El próximo mes</option></select>
+          <label class="chk"><input type="checkbox" id="pCal"> No ofrecer horas en las que ya tengo algo en mi calendario</label>
+          <label class="lbl" for="pPin">PIN del panel</label><input id="pPin" inputmode="numeric" autocomplete="off">
+          <button class="btn" id="pSave">Guardar cambios</button>
+          <p class="okmsg" id="pOk"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const DOW=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DOWs=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const parseYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const toHM=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const nice=s=>{const d=parseYmd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
+
+/* Llama al servidor de Google. Fuera de Google usa un simulador para poder probar. */
+/* Pega aquí la URL /exec de tu implementación si la web se aloja fuera de Google */
+const API_URL='';
+function call(fn,...a){
+  if(API_URL)return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.error);return r.data});
+  if(window.google&&google.script&&google.script.run)return new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>ko(new Error(e&&e.message||e)))[fn](...a));
+  return window.MOCK?Promise.resolve().then(()=>window.MOCK[fn](...a)):Promise.reject(new Error('Sin conexión con Google'));
+}
+
+let PUB=null,sel={date:null,time:null};
+function applyCfg(c){$('shop').textContent=c.shop;$('sub').textContent=c.sub;$('svc1').innerHTML=`<b>${esc(c.svc)}</b> · ${esc(c.min)} min · ${esc(c.price)}`;$('note').textContent=c.note||'';$('note').hidden=!c.note;document.title='Reservas · '+c.shop}
+async function loadPublic(){
+  try{PUB=await call('getPublic');applyCfg(PUB.cfg);$('loadR').hidden=true;$('bookForm').hidden=!$('done').hidden;renderClient()}
+  catch(e){$('loadR').textContent='No se han podido cargar las horas. Recarga la página.'}
+}
+function slotsOf(k){const d=PUB.days.find(x=>x.date===k);return d?d.slots:[]}
+function renderClient(){
+  $('days').innerHTML=PUB.days.map(x=>{const d=parseYmd(x.date);const n=x.slots.length;return `<button class="chip day${sel.date===x.date?' on':''}" data-d="${esc(x.date)}" ${n?'':'disabled'}><small>${DOWs[d.getDay()]}</small><b>${d.getDate()}</b><small>${n?MON[d.getMonth()]:'cerrado'}</small></button>`}).join('');
+  if(sel.date&&!slotsOf(sel.date).length)sel.date=null;
+  if(!sel.date){$('slots').innerHTML=PUB.days.some(x=>x.slots.length)?'<p class="empty">Elige un día para ver las horas libres.</p>':'<p class="empty">Ahora mismo no hay horas libres. Vuelve a mirar en unos días.</p>'}
+  else{const sl=slotsOf(sel.date);if(!sl.includes(sel.time))sel.time=null;$('slots').innerHTML=sl.map(h=>`<button class="chip${sel.time===h?' on':''}" data-t="${esc(h)}">${esc(h)}</button>`).join('')}
+  const ready=sel.date&&sel.time;
+  $('sum').innerHTML=ready?`<b>${esc(nice(sel.date))}</b><br>a las ${esc(sel.time)} · ${esc(PUB.cfg.svc)}`:'Elige día y hora.';
+  $('book').disabled=!ready;
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel.date=b.dataset.d;sel.time=null;renderClient()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sel.time=b.dataset.t;renderClient()});
+$('book').addEventListener('click',async()=>{
+  const name=$('cName').value.trim();const phone=$('cPhone').value.replace(/\s/g,'');
+  if(name.length<2){$('err').textContent='Escribe tu nombre.';return}
+  if(!/^\+?\d{9,13}$/.test(phone)){$('err').textContent='Escribe un teléfono válido.';return}
+  $('book').disabled=true;$('book').textContent='Reservando…';$('err').textContent='';
+  try{
+    const r=await call('book',sel.date,sel.time,name,phone);
+    $('doneTxt').textContent=nice(r.date)+' · '+r.start;
+    $('doneSvc').textContent=r.svc+' a nombre de '+r.name;
+    const d=r.date.replace(/-/g,''),st=toMin(r.start),f=m=>d+'T'+pad(Math.floor(m/60))+pad(m%60)+'00';
+    $('doneCal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:r.svc+' en '+r.shop,dates:f(st)+'/'+f(st+ +r.min)});
+    $('bookForm').hidden=true;$('done').hidden=false;$('cName').value='';$('cPhone').value='';
+  }catch(e){$('err').textContent=e.message.replace(/^Error:\s*/,'');loadPublic()}
+  $('book').textContent='Confirmar cita';
+});
+$('again').addEventListener('click',()=>{sel={date:null,time:null};$('done').hidden=true;$('bookForm').hidden=false;loadPublic()});
+
+/* --- panel --- */
+let PIN=null,A=null;
+$('enter').addEventListener('click',async()=>{
+  $('pinErr').textContent='';$('enter').textContent='Entrando…';
+  try{A=await call('adminLoad',$('pin').value);PIN=$('pin').value;$('pin').value='';try{sessionStorage.setItem('pin',PIN)}catch(e){}showPanel()}
+  catch(e){$('pinErr').textContent=e.message.replace(/^Error:\s*/,'')}
+  $('enter').textContent='Entrar';
+});
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+
+function showPanel(){
+  $('lock').hidden=!!A;$('panel').hidden=!A;if(!A)return;
+  const c=A.cfg;$('pShop').value=c.shop;$('pSub').value=c.sub;$('pSvc').value=c.svc;$('pPrice').value=c.price;$('pMin').value=c.min;$('pNote').value=c.note;$('pAhead').value=c.ahead;$('pCal').checked=!!c.useCal;$('pPin').value=c.pin;
+  renderWeek();renderCitas();renderStats();
+}
+function dayList(){const out=[];const t=parseYmd(A.today);for(let i=0;i<A.cfg.ahead;i++){const d=new Date(t);d.setDate(t.getDate()+i);out.push(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()))}return out}
+function renderWeek(){
+  $('week').innerHTML=dayList().map(k=>{const d=parseYmd(k);const r=A.avail[k]||[];const n=A.bookings.filter(b=>b.date===k).length;
+    return `<div class="wd${r.length?'':' off'}"><div class="dn">${DOWs[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}<small>${r.length?(n?n+(n>1?' citas':' cita'):'sin citas'):'cerrado'}</small></div><div class="rngs">`+
+    r.map((x,j)=>`<div class="rng"><input type="time" step="900" data-d="${k}" data-j="${j}" data-k="0" value="${esc(x[0])}" aria-label="Desde"> – <input type="time" step="900" data-d="${k}" data-j="${j}" data-k="1" value="${esc(x[1])}" aria-label="Hasta"><button data-rm="${k}" data-j="${j}" aria-label="Quitar franja">×</button></div>`).join('')+
+    `<button class="add" data-add="${k}">${r.length?'+ Otra franja':'+ Abrir este día'}</button></div></div>`}).join('');
+}
+let tSave=null;
+function saveAvail(){
+  $('wStatus').textContent='Guardando…';clearTimeout(tSave);
+  tSave=setTimeout(async()=>{try{const r=await call('adminSaveAvail',PIN,A.avail);A.bookings=r.bookings;A.days=r.days;$('wStatus').textContent='Guardado.';renderStats()}catch(e){$('wStatus').textContent='No se ha podido guardar: '+e.message}},700);
+}
+$('week').addEventListener('change',e=>{const t=e.target;if(t.dataset.d===undefined)return;A.avail[t.dataset.d][t.dataset.j][t.dataset.k]=t.value;saveAvail()});
+$('week').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');
+  if(a){const k=a.dataset.add;const l=A.avail[k]||(A.avail[k]=[]);const last=l[l.length-1];const s=last?Math.min(toMin(last[1])+60,22*60):16*60;l.push([toHM(s),toHM(Math.min(s+180,23*60))])}
+  else if(r){const l=A.avail[r.dataset.rm];l.splice(+r.dataset.j,1);if(!l.length)delete A.avail[r.dataset.rm]}
+  else return;
+  renderWeek();saveAvail();
+});
+function renderStats(){
+  const u=A.bookings,t=A.today;const wk=dayList()[Math.min(7,dayList().length)-1];
+  const free=(A.days||[]).slice(0,7).reduce((s,d)=>s+d.slots.length,0);
+  $('stats').innerHTML=`<div><b>${u.filter(b=>b.date===t).length}</b>citas hoy</div><div><b>${u.filter(b=>b.date<=wk).length}</b>próximos 7 días</div><div><b>${free}</b>huecos libres esta semana</div>`;
+}
+function renderCitas(){
+  const u=A.bookings.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  if(!u.length){$('citas').innerHTML='<p class="empty">No hay citas todavía.</p>';return}
+  let last='';
+  $('citas').innerHTML=u.map(b=>{const hd=b.date!==last?`<p class="dh">${esc(nice(b.date))}</p>`:'';last=b.date;
+    const ph=String(b.phone);const wa='https://wa.me/'+(ph.startsWith('+')?ph.slice(1):'34'+ph)+'?text='+encodeURIComponent('Hola '+b.name+', te confirmo tu cita el '+nice(b.date).toLowerCase()+' a las '+b.start+'. ¡Nos vemos!');
+    return hd+`<div class="cita"><span class="h">${esc(b.start)}</span><div><div class="who">${esc(b.name)}</div><div class="what">${esc(b.svc)} · ${esc(ph)}</div></div><div class="acts"><a href="${esc(wa)}" target="_blank" rel="noopener">Escribir por WhatsApp</a><button data-x="${esc(b.id)}">Cancelar</button></div></div>`}).join('');
+}
+$('citas').addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='¿Seguro?';b.style.borderColor='var(--red)';b.style.color='var(--red)';return}
+  b.textContent='Cancelando…';try{A=await call('adminCancel',PIN,b.dataset.x);showPanel()}catch(err){b.textContent='Error'}
+});
+$('pSave').addEventListener('click',async()=>{
+  const c={shop:$('pShop').value,sub:$('pSub').value,svc:$('pSvc').value,price:$('pPrice').value,min:+$('pMin').value,note:$('pNote').value,ahead:+$('pAhead').value,useCal:$('pCal').checked,pin:$('pPin').value.trim()};
+  if(!c.shop.trim()||!c.svc.trim()){$('pOk').textContent='El nombre y el servicio no pueden quedar vacíos.';return}
+  if(!/^\d{4,8}$/.test(c.pin)){$('pOk').textContent='El PIN debe tener de 4 a 8 números.';return}
+  $('pOk').textContent='Guardando…';
+  try{A=await call('adminSaveCfg',PIN,c);PIN=c.pin;try{sessionStorage.setItem('pin',PIN)}catch(e){}applyCfg(A.cfg);showPanel();$('pOk').textContent='Guardado.';loadPublic()}
+  catch(e){$('pOk').textContent=e.message.replace(/^Error:\s*/,'')}
+});
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.tab);scrollTo(0,0)});
+/* --- rutas --- */
+function route(p){
+  $('vR').hidden=p;$('vP').hidden=!p;$('navR').classList.toggle('on',!p);$('navP').classList.toggle('on',p);
+}
+$('navR').addEventListener('click',e=>{e.preventDefault();route(false)});
+$('navP').addEventListener('click',e=>{e.preventDefault();route(true)});
+route(location.hash==='#panel');
+try{google.script.url.getLocation(l=>{if(l.hash==='panel'||l.parameter.v==='panel')route(true)})}catch(e){}
+loadPublic();
+try{const s=sessionStorage.getItem('pin');if(s){$('pin').value=s;$('enter').click()}}catch(e){}
+}
+</script>
+</body>
+</html>
