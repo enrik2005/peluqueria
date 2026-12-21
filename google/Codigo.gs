@@ -9,7 +9,8 @@ var STEP = 30;            // minutos entre horas ofrecidas
 var MARGIN = 30;          // no se puede reservar con menos de 30 min de antelación
 var SHEET = 'Citas';
 var HEAD = ['ID', 'Fecha', 'Hora', 'Nombre', 'Teléfono', 'Servicio', 'Estado', 'Evento calendario', 'Creada'];
-var DEF_CFG = {shop: 'Mi peluquería', sub: 'Reserva tu cita en un minuto', svc: 'Corte de pelo', price: '8 €', min: 30, note: '', pin: '1234', ahead: 14, useCal: true};
+var DEF_CFG = {shop: 'Mi peluquería', sub: 'Reserva tu cita en un minuto', svc: 'Corte de pelo', price: '8 €', min: 30, note: '', pin: '1234', ahead: 14, useCal: true, email: ''};
+var CAL_NAME = 'Citas peluquería';   // calendario aparte donde se guardan las citas
 
 /* ---------- página ---------- */
 function doGet() {
@@ -39,6 +40,21 @@ function toDate_(day, hm) { return Utilities.parseDate(day + ' ' + hm, tz_(), 'y
 function toMin_(hm) { var p = String(hm).split(':'); return (+p[0]) * 60 + (+p[1]); }
 function toHM_(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
 function props_() { return PropertiesService.getScriptProperties(); }
+/* Calendario propio para las citas (se crea solo la primera vez) */
+function cal_() {
+  var id = props_().getProperty('calId');
+  var c = id ? CalendarApp.getCalendarById(id) : null;
+  if (!c) {
+    c = CalendarApp.getCalendarsByName(CAL_NAME)[0] || CalendarApp.createCalendar(CAL_NAME, {timeZone: tz_()});
+    props_().setProperty('calId', c.getId());
+  }
+  return c;
+}
+/* Correo al peluquero (si ha puesto su correo en Personalizar) */
+function notify_(cfg, subject, body) {
+  if (!cfg.email) return;
+  try { MailApp.sendEmail(cfg.email, subject, body, {name: cfg.shop}); } catch (err) {}
+}
 
 function getCfg_() {
   var raw = props_().getProperty('cfg');
@@ -96,7 +112,7 @@ function slots_(cfg, avail, bookings) {
     bookings.forEach(function (b) { if (b.ev) own[b.ev] = 1; });
     var start = toDate_(days[0], '00:00');
     var end = toDate_(days[days.length - 1], '23:59');
-    CalendarApp.getDefaultCalendar().getEvents(start, end).forEach(function (e) {
+    cal_().getEvents(start, end).forEach(function (e) {
       if (own[e.getId()] || e.isAllDayEvent()) {
         if (e.isAllDayEvent()) {           // día entero ocupado (vacaciones, etc.)
           var dd = fmt_(e.getAllDayStartDate(), 'yyyy-MM-dd');
@@ -149,12 +165,15 @@ function book(date, time, name, phone) {
     var end = new Date(start.getTime() + cfg.min * 60000);
     var evId = '';
     if (cfg.useCal) {
-      var ev = CalendarApp.getDefaultCalendar().createEvent(cfg.svc + ' – ' + name, start, end,
-        {description: 'Teléfono: ' + phone + '\nReservado desde la web'});
+      var opts = {description: 'Teléfono: ' + phone + '\nReservado desde la web'};
+      if (cfg.email) { opts.guests = cfg.email; opts.sendInvites = true; }
+      var ev = cal_().createEvent(cfg.svc + ' – ' + name, start, end, opts);
       evId = ev.getId();
     }
     var id = Utilities.getUuid();
     sheet_().appendRow([id, "'" + date, "'" + time, name, "'" + phone, cfg.svc, 'Confirmada', evId, "'" + fmt_(new Date(), 'yyyy-MM-dd HH:mm')]);
+    notify_(cfg, 'Nueva cita: ' + name + ' el ' + date + ' a las ' + time,
+      'Nueva cita reservada desde la web.\n\nCliente: ' + name + '\nTeléfono: ' + phone + '\nDía: ' + date + '\nHora: ' + time + '\nServicio: ' + cfg.svc);
     return {date: date, start: time, name: name, svc: cfg.svc, min: cfg.min, shop: cfg.shop};
   } finally {
     lock.releaseLock();
@@ -189,10 +208,11 @@ function adminSaveAvail(pin, avail) {
 function adminSaveCfg(pin, c) {
   checkPin_(pin);
   var cfg = getCfg_();
-  ['shop', 'sub', 'svc', 'price', 'note', 'pin'].forEach(function (k) { if (c[k] !== undefined) cfg[k] = String(c[k]).trim().slice(0, 300); });
+  ['shop', 'sub', 'svc', 'price', 'note', 'pin', 'email'].forEach(function (k) { if (c[k] !== undefined) cfg[k] = String(c[k]).trim().slice(0, 300); });
   if (c.min) cfg.min = Math.max(5, Math.min(240, +c.min));
   if (c.ahead) cfg.ahead = Math.max(1, Math.min(60, +c.ahead));
   if (c.useCal !== undefined) cfg.useCal = !!c.useCal;
+  if (cfg.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cfg.email)) throw new Error('El correo no es válido.');
   if (!/^\d{4,8}$/.test(cfg.pin)) throw new Error('El PIN debe tener de 4 a 8 números.');
   props_().setProperty('cfg', JSON.stringify(cfg));
   return adminLoad(cfg.pin);
@@ -204,8 +224,9 @@ function adminCancel(pin, id) {
   if (!b) throw new Error('No encuentro esa cita.');
   sheet_().getRange(b.row, 7).setValue('Cancelada');
   if (b.ev) {
-    try { var e = CalendarApp.getDefaultCalendar().getEventById(b.ev); if (e) e.deleteEvent(); } catch (err) {}
+    try { var e = cal_().getEventById(b.ev) || CalendarApp.getDefaultCalendar().getEventById(b.ev); if (e) e.deleteEvent(); } catch (err) {}
   }
+  notify_(getCfg_(), 'Cita cancelada: ' + b.name + ' el ' + b.date + ' a las ' + b.start, 'Se ha cancelado la cita de ' + b.name + ' (' + b.phone + ') del ' + b.date + ' a las ' + b.start + '.');
   return adminLoad(pin);
 }
 
@@ -213,5 +234,7 @@ function adminCancel(pin, id) {
 function autorizar() {
   sheet_();
   CalendarApp.getDefaultCalendar().getName();
+  cal_();
+  MailApp.getRemainingDailyQuota();
   Logger.log('Listo. Ya puedes implementar la web.');
 }

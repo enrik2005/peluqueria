@@ -23,3 +23,8 @@ Las citas irán al Google Calendar de la cuenta con la que lo hagas.
 
 ## Si se cambia el código más adelante
 **Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión > Implementar.** La URL sigue siendo la misma.
+
+## Avisos al peluquero
+En el panel > **Personalizar** > "Correo del peluquero", pon su correo y guarda.
+Cada cita nueva le llega por correo y como invitación a su Google Calendar (aparece sola en su calendario).
+Las citas se guardan en un calendario aparte, "Citas peluquería", en la cuenta que implementa el script; puedes ocultarlo en tu Google Calendar.

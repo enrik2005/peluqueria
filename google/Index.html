@@ -157,7 +157,7 @@ textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius
     <div>
       <div id="tCitas" class="pane">
         <h2>Próximas citas</h2>
-        <p class="hint">Cada cita entra sola en tu Google Calendar. Si cancelas aquí, se borra también de ahí.</p>
+        <p class="hint">Cada cita entra sola en el calendario. Si cancelas aquí, se borra también de ahí.</p>
         <div id="citas"></div>
       </div>
       <div id="tHor" class="pane" hidden>
@@ -180,6 +180,8 @@ textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius
           <label class="lbl" for="pAhead">Mostrar a los clientes</label>
           <select id="pAhead"><option value="7">La próxima semana</option><option value="14">Las próximas 2 semanas</option><option value="30">El próximo mes</option></select>
           <label class="chk"><input type="checkbox" id="pCal"> No ofrecer horas en las que ya tengo algo en mi calendario</label>
+          <label class="lbl" for="pEmail">Correo del peluquero</label><input id="pEmail" type="email" autocomplete="off" placeholder="nombre@gmail.com">
+          <p class="hint" style="margin-top:6px">Cada cita nueva le llega a este correo y como invitación a su Google Calendar.</p>
           <label class="lbl" for="pPin">PIN del panel</label><input id="pPin" inputmode="numeric" autocomplete="off">
           <button class="btn" id="pSave">Guardar cambios</button>
           <p class="okmsg" id="pOk"></p>
@@ -259,7 +261,7 @@ $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 
 function showPanel(){
   $('lock').hidden=!!A;$('panel').hidden=!A;if(!A)return;
-  const c=A.cfg;$('pShop').value=c.shop;$('pSub').value=c.sub;$('pSvc').value=c.svc;$('pPrice').value=c.price;$('pMin').value=c.min;$('pNote').value=c.note;$('pAhead').value=c.ahead;$('pCal').checked=!!c.useCal;$('pPin').value=c.pin;
+  const c=A.cfg;$('pShop').value=c.shop;$('pSub').value=c.sub;$('pSvc').value=c.svc;$('pPrice').value=c.price;$('pMin').value=c.min;$('pNote').value=c.note;$('pAhead').value=c.ahead;$('pCal').checked=!!c.useCal;$('pPin').value=c.pin;$('pEmail').value=c.email||'';
   renderWeek();renderCitas();renderStats();
 }
 function dayList(){const out=[];const t=parseYmd(A.today);for(let i=0;i<A.cfg.ahead;i++){const d=new Date(t);d.setDate(t.getDate()+i);out.push(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()))}return out}
@@ -300,7 +302,7 @@ $('citas').addEventListener('click',async e=>{const b=e.target.closest('[data-x]
   b.textContent='Cancelando…';try{A=await call('adminCancel',PIN,b.dataset.x);showPanel()}catch(err){b.textContent='Error'}
 });
 $('pSave').addEventListener('click',async()=>{
-  const c={shop:$('pShop').value,sub:$('pSub').value,svc:$('pSvc').value,price:$('pPrice').value,min:+$('pMin').value,note:$('pNote').value,ahead:+$('pAhead').value,useCal:$('pCal').checked,pin:$('pPin').value.trim()};
+  const c={shop:$('pShop').value,sub:$('pSub').value,svc:$('pSvc').value,price:$('pPrice').value,min:+$('pMin').value,note:$('pNote').value,ahead:+$('pAhead').value,useCal:$('pCal').checked,pin:$('pPin').value.trim(),email:$('pEmail').value.trim()};
   if(!c.shop.trim()||!c.svc.trim()){$('pOk').textContent='El nombre y el servicio no pueden quedar vacíos.';return}
   if(!/^\d{4,8}$/.test(c.pin)){$('pOk').textContent='El PIN debe tener de 4 a 8 números.';return}
   $('pOk').textContent='Guardando…';
@@ -314,7 +316,7 @@ function route(p){
   $('vR').hidden=p;$('vP').hidden=!p;$('navR').classList.toggle('on',!p);$('navP').classList.toggle('on',p);
 }
 $('navR').addEventListener('click',e=>{e.preventDefault();route(false)});
-$('navP').addEventListener('click',e=>{e.preventDefault();route(true)});
+$('navP').addEventListener('click',e=>{e.preventDefault();route(true);if(PIN)call('adminLoad',PIN).then(r=>{A=r;showPanel()}).catch(()=>{})});
 route(location.hash==='#panel');
 try{google.script.url.getLocation(l=>{if(l.hash==='panel'||l.parameter.v==='panel')route(true)})}catch(e){}
 loadPublic();
